@@ -37,6 +37,7 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
   ];
   String searchQuery = '';
+  String selectedFilter = 'All Courses';
 
   void addStudent() {
     String selectedCourse = 'Computer Science';
@@ -208,11 +209,46 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: DropdownButtonFormField<String>(
+              value: selectedFilter,
+              decoration: const InputDecoration(
+                labelText: 'Filter by Course',
+                border: OutlineInputBorder(),
+              ),
+              items:
+                  [
+                    'All Courses',
+                    'Computer Science',
+                    'Information Technology',
+                    'Software Engineering',
+                  ].map((course) {
+                    return DropdownMenuItem<String>(
+                      value: course,
+                      child: Text(course),
+                    );
+                  }).toList(),
+              onChanged: (value) {
+                if (value != null) {
+                  setState(() {
+                    selectedFilter = value;
+                  });
+                }
+              },
+            ),
+          ),
           Expanded(
             child: Builder(
               builder: (context) {
                 final filteredStudents = students.where((student) {
-                  return student.name.toLowerCase().contains(searchQuery);
+                  bool matchesSearch = student.name.toLowerCase().contains(
+                    searchQuery,
+                  );
+                  bool matchesFilter =
+                      selectedFilter == 'All Courses' ||
+                      student.course == selectedFilter;
+                  return matchesSearch && matchesFilter;
                 }).toList();
 
                 return ListView.builder(
