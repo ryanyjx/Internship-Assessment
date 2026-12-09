@@ -35,11 +35,10 @@ A simple Student Management application built using Flutter and Dart.
    flutter run
 
 
-## Student ID Format
+## Validation Rules
 
-Student IDs must follow the format STU followed by 3 digits (e.g. STU001).
-
-## Email Format
-
-Email addresses must follow a valid email format
-(e.g. john@gmail.com, sarah.lee@outlook.com).
+- Student ID must start with STU followed by exactly 3 digits (e.g. STU001).
+- Student name must contain at least 2 characters.
+- Email must follow a valid email format (e.g. john@gmail.com).
+- All fields are required.
+- Course must be selected from the available options.
