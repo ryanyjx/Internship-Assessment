@@ -39,11 +39,28 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: Colors.blue,
         foregroundColor: Colors.white,
       ),
-      body: const Center(
-        child: Text(
-          'Student Records',
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-        ),
+
+      body: ListView.builder(
+        padding: const EdgeInsets.all(16),
+        itemCount: students.length,
+        itemBuilder: (context, index) {
+          final student = students[index];
+
+          return Card(
+            margin: const EdgeInsets.only(bottom: 12),
+            child: ListTile(
+              leading: const CircleAvatar(child: Icon(Icons.person)),
+              title: Text(
+                student.name,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: Text(
+                '${student.id}\n${student.email}\n${student.course}',
+              ),
+              isThreeLine: true,
+            ),
+          );
+        },
       ),
     );
   }
