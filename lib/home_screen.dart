@@ -35,7 +35,9 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
   ];
 
-  void addstudent() {
+  void addStudent() {
+    String selectedCourse = 'Computer Science';
+
     showDialog(
       context: context,
       builder: (context) {
@@ -56,6 +58,26 @@ class _HomeScreenState extends State<HomeScreen> {
                 controller: emailController,
                 decoration: const InputDecoration(labelText: 'Student Email'),
               ),
+              DropdownButtonFormField<String>(
+                value: selectedCourse,
+                decoration: const InputDecoration(labelText: 'Course'),
+                items:
+                    [
+                      'Computer Science',
+                      'Information Technology',
+                      'Software Engineering',
+                    ].map((course) {
+                      return DropdownMenuItem<String>(
+                        value: course,
+                        child: Text(course),
+                      );
+                    }).toList(),
+                onChanged: (value) {
+                  if (value != null) {
+                    selectedCourse = value;
+                  }
+                },
+              ),
             ],
           ),
           actions: [
@@ -65,7 +87,26 @@ class _HomeScreenState extends State<HomeScreen> {
               },
               child: const Text('Cancel'),
             ),
-            ElevatedButton(onPressed: () {}, child: const Text('Add')),
+            ElevatedButton(
+              onPressed: () {
+                setState(() {
+                  students.add(
+                    Student(
+                      id: idController.text,
+                      name: nameController.text,
+                      email: emailController.text,
+                      course: selectedCourse,
+                    ),
+                  );
+                });
+                idController.clear();
+                nameController.clear();
+                emailController.clear();
+
+                Navigator.pop(context);
+              },
+              child: const Text('Add'),
+            ),
           ],
         );
       },
@@ -81,7 +122,7 @@ class _HomeScreenState extends State<HomeScreen> {
         foregroundColor: Colors.white,
         actions: [
           IconButton(
-            onPressed: () {},
+            onPressed: addStudent,
             icon: const Icon(Icons.add),
             tooltip: 'Add Student',
           ),
