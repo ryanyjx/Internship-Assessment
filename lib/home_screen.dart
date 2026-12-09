@@ -53,10 +53,17 @@ class _HomeScreenState extends State<HomeScreen> {
                   // Student ID
                   TextFormField(
                     controller: idController,
-                    decoration: const InputDecoration(labelText: 'Student ID'),
+                    decoration: const InputDecoration(
+                      labelText: 'Student ID',
+                      hintText: 'e.g. STU001',
+                    ),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
                         return 'Please enter Student ID';
+                      }
+
+                      if (!RegExp(r'^STU\d{3}$').hasMatch(value.trim())) {
+                        return 'Student ID must be in the format STU###';
                       }
                       return null;
                     },
