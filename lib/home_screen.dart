@@ -38,7 +38,14 @@ class _HomeScreenState extends State<HomeScreen> {
         title: const Text('Student Management'),
         backgroundColor: Colors.blue,
         foregroundColor: Colors.white,
-      ),
+        actions: [
+          IconButton(
+            onPressed: () {},
+              icon: const Icon(Icons.add),
+              tooltip: 'Add Student',
+            )
+          ]
+        ),
 
       body: ListView.builder(
         padding: const EdgeInsets.all(16),
