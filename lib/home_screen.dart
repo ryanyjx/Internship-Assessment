@@ -37,73 +37,124 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void addStudent() {
     String selectedCourse = 'Computer Science';
+    final formKey = GlobalKey<FormState>();
 
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
           title: const Text('Add Student'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: idController,
-                decoration: const InputDecoration(labelText: 'Student ID'),
+          content: SingleChildScrollView(
+            child: Form(
+              key: formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Student ID
+                  TextFormField(
+                    controller: idController,
+                    decoration: const InputDecoration(labelText: 'Student ID'),
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Please enter Student ID';
+                      }
+                      return null;
+                    },
+                  ),
+
+                  // Student Name
+                  TextFormField(
+                    controller: nameController,
+                    decoration: const InputDecoration(
+                      labelText: 'Student Name',
+                    ),
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Please enter Student Name';
+                      }
+
+                      if (value.trim().length < 2) {
+                        return 'Name must be at least 2 characters';
+                      }
+
+                      return null;
+                    },
+                  ),
+
+                  // Email
+                  TextFormField(
+                    controller: emailController,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: const InputDecoration(labelText: 'Email'),
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Please enter Email';
+                      }
+
+                      if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                          .hasMatch(value.trim())) {
+                        return 'Please enter a valid email';
+                      }
+
+                      return null;
+                    },
+                  ),
+
+                  // Course
+                  DropdownButtonFormField<String>(
+                    value: selectedCourse,
+                    decoration: const InputDecoration(labelText: 'Course'),
+                    items:
+                        [
+                          'Computer Science',
+                          'Information Technology',
+                          'Software Engineering',
+                        ].map((course) {
+                          return DropdownMenuItem<String>(
+                            value: course,
+                            child: Text(course),
+                          );
+                        }).toList(),
+                    onChanged: (value) {
+                      if (value != null) {
+                        selectedCourse = value;
+                      }
+                    },
+                  ),
+                ],
               ),
-              TextField(
-                controller: nameController,
-                decoration: const InputDecoration(labelText: 'Student Name'),
-              ),
-              TextField(
-                controller: emailController,
-                decoration: const InputDecoration(labelText: 'Student Email'),
-              ),
-              DropdownButtonFormField<String>(
-                value: selectedCourse,
-                decoration: const InputDecoration(labelText: 'Course'),
-                items:
-                    [
-                      'Computer Science',
-                      'Information Technology',
-                      'Software Engineering',
-                    ].map((course) {
-                      return DropdownMenuItem<String>(
-                        value: course,
-                        child: Text(course),
-                      );
-                    }).toList(),
-                onChanged: (value) {
-                  if (value != null) {
-                    selectedCourse = value;
-                  }
-                },
-              ),
-            ],
+            ),
           ),
           actions: [
+            // Cancel button
             TextButton(
               onPressed: () {
                 Navigator.pop(context);
               },
               child: const Text('Cancel'),
             ),
+
+            // Add button
             ElevatedButton(
               onPressed: () {
-                setState(() {
-                  students.add(
-                    Student(
-                      id: idController.text,
-                      name: nameController.text,
-                      email: emailController.text,
-                      course: selectedCourse,
-                    ),
-                  );
-                });
-                idController.clear();
-                nameController.clear();
-                emailController.clear();
+                if (formKey.currentState!.validate()) {
+                  setState(() {
+                    students.add(
+                      Student(
+                        id: idController.text.trim(),
+                        name: nameController.text.trim(),
+                        email: emailController.text.trim(),
+                        course: selectedCourse,
+                      ),
+                    );
+                  });
 
-                Navigator.pop(context);
+                  idController.clear();
+                  nameController.clear();
+                  emailController.clear();
+
+                  Navigator.pop(context);
+                }
               },
               child: const Text('Add'),
             ),
