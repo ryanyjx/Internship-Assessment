@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 
 import 'student.dart';
@@ -34,6 +36,7 @@ class _HomeScreenState extends State<HomeScreen> {
       course: 'Software Engineering',
     ),
   ];
+  String searchQuery = '';
 
   void addStudent() {
     String selectedCourse = 'Computer Science';
@@ -187,27 +190,57 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
 
-      body: ListView.builder(
-        padding: const EdgeInsets.all(16),
-        itemCount: students.length,
-        itemBuilder: (context, index) {
-          final student = students[index];
-
-          return Card(
-            margin: const EdgeInsets.only(bottom: 12),
-            child: ListTile(
-              leading: const CircleAvatar(child: Icon(Icons.person)),
-              title: Text(
-                student.name,
-                style: const TextStyle(fontWeight: FontWeight.bold),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: TextField(
+              decoration: const InputDecoration(
+                labelText: 'Search by Name',
+                prefixIcon: Icon(Icons.search),
+                border: OutlineInputBorder(),
               ),
-              subtitle: Text(
-                '${student.id}\n${student.email}\n${student.course}',
-              ),
-              isThreeLine: true,
+              onChanged: (value) {
+                setState(() {
+                  searchQuery = value.toLowerCase();
+                });
+              },
             ),
-          );
-        },
+          ),
+
+          Expanded(
+            child: Builder(
+              builder: (context) {
+                final filteredStudents = students.where((student) {
+                  return student.name.toLowerCase().contains(searchQuery);
+                }).toList();
+
+                return ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: filteredStudents.length,
+                  itemBuilder: (context, index) {
+                    final student = filteredStudents[index];
+
+                    return Card(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      child: ListTile(
+                        leading: const CircleAvatar(child: Icon(Icons.person)),
+                        title: Text(
+                          student.name,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        subtitle: Text(
+                          '${student.id}\n${student.email}\n${student.course}',
+                        ),
+                        isThreeLine: true,
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
