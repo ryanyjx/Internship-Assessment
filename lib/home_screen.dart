@@ -69,6 +69,15 @@ class _HomeScreenState extends State<HomeScreen> {
                       if (!RegExp(r'^STU\d{3}$').hasMatch(value.trim())) {
                         return 'Student ID must be in the format STU###';
                       }
+
+                      if (students.any(
+                        (student) =>
+                            student.id.toLowerCase() ==
+                            value.trim().toLowerCase(),
+                      )) {
+                        return 'Student ID already exists';
+                      }
+
                       return null;
                     },
                   ),
