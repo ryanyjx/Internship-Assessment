@@ -191,92 +191,143 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
 
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: TextField(
-              decoration: const InputDecoration(
-                labelText: 'Search by Name',
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
-              ),
-              onChanged: (value) {
-                setState(() {
-                  searchQuery = value.toLowerCase();
-                });
-              },
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 800),
+          child: SizedBox(
+            width: double.infinity,
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: TextField(
+                    decoration: const InputDecoration(
+                      labelText: 'Search by Name',
+                      prefixIcon: Icon(Icons.search),
+                      border: OutlineInputBorder(),
+                    ),
+                    onChanged: (value) {
+                      setState(() {
+                        searchQuery = value.toLowerCase();
+                      });
+                    },
+                  ),
+                ),
+
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: DropdownButtonFormField<String>(
+                    value: selectedFilter,
+                    decoration: const InputDecoration(
+                      labelText: 'Filter by Course',
+                      border: OutlineInputBorder(),
+                    ),
+                    items:
+                        [
+                          'All Courses',
+                          'Computer Science',
+                          'Information Technology',
+                          'Software Engineering',
+                        ].map((course) {
+                          return DropdownMenuItem<String>(
+                            value: course,
+                            child: Text(course),
+                          );
+                        }).toList(),
+                    onChanged: (value) {
+                      if (value != null) {
+                        setState(() {
+                          selectedFilter = value;
+                        });
+                      }
+                    },
+                  ),
+                ),
+                Expanded(
+                  child: Builder(
+                    builder: (context) {
+                      final filteredStudents = students.where((student) {
+                        final matchesSearch = student.name
+                            .toLowerCase()
+                            .contains(searchQuery);
+
+                        final matchesCourse =
+                            selectedFilter == 'All Courses' ||
+                            student.course == selectedFilter;
+
+                        return matchesSearch && matchesCourse;
+                      }).toList();
+
+                      return ListView.builder(
+                        padding: const EdgeInsets.all(16),
+                        itemCount: filteredStudents.length,
+                        itemBuilder: (context, index) {
+                          final student = filteredStudents[index];
+
+                          return Card(
+                            margin: const EdgeInsets.only(bottom: 12),
+                            child: ListTile(
+                              leading: const CircleAvatar(
+                                child: Icon(Icons.person),
+                              ),
+                              title: Text(
+                                student.name,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              subtitle: Text(
+                                '${student.id}\n${student.email}\n${student.course}',
+                              ),
+                              isThreeLine: true,
+
+                              trailing: IconButton(
+                                icon: const Icon(
+                                  Icons.delete,
+                                  color: Colors.red,
+                                ),
+                                onPressed: () {
+                                  showDialog(
+                                    context: context,
+                                    builder: (context) {
+                                      return AlertDialog(
+                                        title: const Text('Delete Student'),
+                                        content: const Text(
+                                          'Are you sure you want to delete this student?',
+                                        ),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () {
+                                              Navigator.pop(context);
+                                            },
+                                            child: const Text('Cancel'),
+                                          ),
+                                          ElevatedButton(
+                                            onPressed: () {
+                                              setState(() {
+                                                students.remove(student);
+                                              });
+                                              Navigator.pop(context);
+                                            },
+                                            child: const Text('Delete'),
+                                          ),
+                                        ],
+                                      );
+                                    },
+                                  );
+                                },
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
           ),
-
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: DropdownButtonFormField<String>(
-              value: selectedFilter,
-              decoration: const InputDecoration(
-                labelText: 'Filter by Course',
-                border: OutlineInputBorder(),
-              ),
-              items:
-                  [
-                    'All Courses',
-                    'Computer Science',
-                    'Information Technology',
-                    'Software Engineering',
-                  ].map((course) {
-                    return DropdownMenuItem<String>(
-                      value: course,
-                      child: Text(course),
-                    );
-                  }).toList(),
-              onChanged: (value) {
-                if (value != null) {
-                  setState(() {
-                    selectedFilter = value;
-                  });
-                }
-              },
-            ),
-          ),
-          Expanded(
-            child: Builder(
-              builder: (context) {
-                final filteredStudents = students.where((student) {
-                  bool matchesSearch = student.name.toLowerCase().contains(
-                    searchQuery,
-                  );
-                  bool matchesFilter =
-                      selectedFilter == 'All Courses' ||
-                      student.course == selectedFilter;
-                  return matchesSearch && matchesFilter;
-                }).toList();
-
-                return ListView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: filteredStudents.length,
-                  itemBuilder: (context, index) {
-                    final student = filteredStudents[index];
-
-                    return Card(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      child: ListTile(
-                        leading: const CircleAvatar(child: Icon(Icons.person)),
-                        title: Text(
-                          student.name,
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        subtitle: Text(
-                          '${student.id}\n${student.email}\n${student.course}',
-                        ),
-                        isThreeLine: true,
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
