@@ -40,7 +40,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String selectedFilter = 'All Courses';
 
   void addStudent() {
-    String selectedCourse = 'Computer Science';
+    String selectedCourse = 'None';
     final formKey = GlobalKey<FormState>();
 
     showDialog(
@@ -135,6 +135,13 @@ class _HomeScreenState extends State<HomeScreen> {
                             child: Text(course),
                           );
                         }).toList(),
+                    validator: (value) {
+                      if (value == null || value == 'None') {
+                        return 'Please select a course';
+                      }
+                      return null;
+                    },
+
                     onChanged: (value) {
                       if (value != null) {
                         selectedCourse = value;
